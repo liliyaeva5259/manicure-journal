@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#FBF4F1">
+<meta name="theme-color" content="#F6EFE6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -18,8 +18,8 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{
-  --bg:#FBF4F1; --card:#FFFFFF; --blue:#1E2A78; --blue2:#141C55; --blush:#F2D9D3; --rose:#C99A9A; --rose-d:#9A5A62;
-  --text:#2B2433; --muted:#6E6470; --line:#F0E2DE; --soft:#D9DDF5;
+  --bg:#F6EFE6; --card:#FFFDF9; --blue:#A9566A; --blue2:#8C4A56; --head:#7E3D4B; --blush:#F1D3D1; --rose:#D3A8A4; --rose-d:#8C4A56;
+  --text:#3A2A2E; --muted:#75666A; --line:#EADFD6; --soft:#7E4A55;
   --serif:'Cormorant Garamond', Georgia, 'Times New Roman', serif;
   --sans:Manrope, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
@@ -32,8 +32,8 @@ a{color:var(--blue)}
 main{padding:calc(18px + env(safe-area-inset-top)) 18px calc(96px + env(safe-area-inset-bottom))}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .eyebrow{white-space:nowrap;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:8px}
-h1{margin:2px 0 0;font-family:var(--serif);font-weight:600;font-size:34px;line-height:1.05;color:var(--blue)}
-h2{margin:0;font-family:var(--serif);font-weight:600;font-size:25px;color:var(--blue)}
+h1{margin:2px 0 0;font-family:var(--serif);font-weight:600;font-size:34px;line-height:1.05;color:var(--head)}
+h2{margin:0;font-family:var(--serif);font-weight:600;font-size:25px;color:var(--head)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:0 16px;border-radius:22px;border:0;background:var(--blue);color:#fff;font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap}
 .btn:active{transform:scale(.97)}
 .btn.ghost{background:var(--card);color:var(--blue)}
@@ -43,10 +43,10 @@ h2{margin:0;font-family:var(--serif);font-weight:600;font-size:25px;color:var(--
 .link{background:none;border:0;color:var(--blue);font-weight:700;font-size:13px;padding:8px 0}
 .meander{display:block;width:100%;height:10px;margin:14px 0}
 .card{background:var(--card);border-radius:18px}
-.hero{background:var(--blue);color:#fff;border-radius:22px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.hero{background:#EFCFCB;color:#5E2E3A;border-radius:22px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
 .hero .lbl{font-size:13px;color:var(--soft)}
 .hero .big{font-family:var(--serif);font-size:40px;font-weight:600;line-height:1;white-space:nowrap}
-.hero .mini{flex:1;background:rgba(255,255,255,.1);border-radius:14px;padding:8px 12px;display:flex;flex-direction:column;gap:2px}
+.hero .mini{flex:1;background:rgba(255,253,249,.6);border-radius:14px;padding:8px 12px;display:flex;flex-direction:column;gap:2px}
 .hero .mini span:first-child{font-size:11px;color:var(--soft)}
 .hero .mini span:last-child{font-size:15px;font-weight:600}
 .row{display:flex;gap:10px;align-items:center}
@@ -111,11 +111,11 @@ textarea.in-t{height:72px;padding:12px 14px;resize:none}
 .chip{min-height:38px;padding:6px 12px;border-radius:19px;border:1.5px solid var(--line);background:var(--card);font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;text-align:left}
 .chip small{font-weight:500;color:var(--muted);font-size:11px}
 .chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
-.chip.on small{color:var(--soft)}
+.chip.on small{color:#F8E6E3}
 .sugg{display:flex;flex-direction:column;gap:6px}
 .sugg button{background:var(--card);border:0;border-radius:14px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;text-align:left;gap:8px}
 .sugg b{font-size:14px}
-.total{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));background:var(--card);margin:6px -18px calc(-18px - env(safe-area-inset-bottom));padding:14px 18px calc(18px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;box-shadow:0 -4px 20px rgba(30,42,120,.07);display:flex;flex-direction:column;gap:10px}
+.total{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));background:var(--card);margin:6px -18px calc(-18px - env(safe-area-inset-bottom));padding:14px 18px calc(18px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;box-shadow:0 -4px 20px rgba(169,86,106,.08);display:flex;flex-direction:column;gap:10px}
 .total .sum{font-family:var(--serif);font-size:30px;font-weight:600;color:var(--blue)}
 .price-in{width:150px;text-align:right;font-family:var(--serif);font-size:28px;font-weight:600;color:var(--blue);border:0;border-bottom:1.5px dashed var(--rose);background:transparent;padding:0;height:38px;border-radius:0}
 .price-in:focus{outline:none;border-bottom-color:var(--blue)}
@@ -131,12 +131,12 @@ textarea.in-t{height:72px;padding:12px 14px;resize:none}
 .chart{display:flex;gap:10px;align-items:flex-end;height:110px;padding-top:6px}
 .chart .b{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;justify-content:flex-end;height:100%}
 .chart .bar{width:100%;border-radius:8px 8px 4px 4px;background:var(--blue);min-height:3px}
-.chart .bar.f{background:#C9CDEB}
+.chart .bar.f{background:#E8CBC8}
 .chart .v{font-size:10px;font-weight:700;color:var(--blue)}
 .chart-l{display:flex;gap:10px}
 .chart-l span{flex:1;text-align:center;font-size:10px;color:var(--muted)}
 .lines{padding:2px 14px}
-.lines .li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #F5EAE7;width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left}
+.lines .li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #F1E7DF;width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left}
 .lines .li:last-child{border-bottom:0}
 .dot{width:8px;height:8px;border-radius:4px;flex-shrink:0}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
@@ -205,7 +205,7 @@ const ICON = {
   wa: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19.2z"/></svg>',
   phone: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
 };
-const MEANDER = '<svg class="meander" viewBox="0 0 360 10" preserveAspectRatio="xMinYMid slice" aria-hidden="true"><defs><pattern id="mq" width="20" height="10" patternUnits="userSpaceOnUse"><path d="M0 9H6V3H12V7H9V5" fill="none" stroke="#C99A9A" stroke-width="1.2"/><path d="M10 9H20" stroke="#C99A9A" stroke-width="1.2"/></pattern></defs><rect width="360" height="10" fill="url(#mq)"/></svg>';
+const MEANDER = '<svg class="meander" viewBox="0 0 360 10" preserveAspectRatio="xMinYMid slice" aria-hidden="true"><defs><pattern id="mq" width="20" height="10" patternUnits="userSpaceOnUse"><path d="M0 9H6V3H12V7H9V5" fill="none" stroke="#C98F93" stroke-width="1.2"/><path d="M10 9H20" stroke="#C98F93" stroke-width="1.2"/></pattern></defs><rect width="360" height="10" fill="url(#mq)"/></svg>';
 
 /* ---------- default price list (also in the Google sheet) ---------- */
 const DEFAULT_SERVICES = [
@@ -228,7 +228,7 @@ const DEFAULT_SERVICES = [
   ['Наращивание', 'Снятие наращенных ногтей', 250000, 45],
 ].map(([group, name, price, duration]) => ({ group, name, price, duration }));
 const EXP_CATS = ['Аренда', 'Материалы', 'Расходники', 'Обучение', 'Реклама', 'Прочее'];
-const CAT_COLOR = { 'Аренда': '#1E2A78', 'Материалы': '#C99A9A', 'Расходники': '#D9A8A0', 'Обучение': '#7B86C9', 'Реклама': '#B08AB8', 'Прочее': '#9A9AA8' };
+const CAT_COLOR = { 'Аренда': '#A9566A', 'Материалы': '#C99A9A', 'Расходники': '#D9A8A0', 'Обучение': '#C9A27E', 'Реклама': '#B08AB8', 'Прочее': '#9A9AA8' };
 
 /* ---------- config & storage ---------- */
 const LS = {
@@ -252,7 +252,7 @@ let ui = { tab: 'today', date: today(), cal: today().slice(0, 7), mode: 'month',
 /* ---------- telegram ---------- */
 const TG = window.Telegram && window.Telegram.WebApp;
 const inTG = !!(TG && TG.initData);
-if (inTG) { try { TG.ready(); TG.expand(); TG.setHeaderColor('#FBF4F1'); TG.setBackgroundColor('#FBF4F1'); } catch (e) {} }
+if (inTG) { try { TG.ready(); TG.expand(); TG.setHeaderColor('#F6EFE6'); TG.setBackgroundColor('#F6EFE6'); } catch (e) {} }
 const haptic = () => { try { TG && TG.HapticFeedback && TG.HapticFeedback.impactOccurred('light'); } catch (e) {} };
 
 /* ---------- sync ---------- */
@@ -366,7 +366,7 @@ function renderToday() {
   html += MEANDER;
   html += `<div class="hero"><div class="between"><span class="lbl">Выручка ${dayLabel ? 'за ' + dayLabel : 'за день'}</span><span class="lbl small">${act.length} ${plural(act.length, 'запись', 'записи', 'записей')}${wins.length ? ' · ' + wins.length + ' ' + plural(wins.length, 'окно', 'окна', 'окон') : ''}</span></div>
     <div class="big">${fmt(rev)} ₫</div>
-    <div class="row"><button class="mini" data-act="newExp" style="border:0;text-align:left;color:#fff"><span>Расходы · добавить +</span><span>${exp ? '−' + fmt(exp) : '0'}</span></button>
+    <div class="row"><button class="mini" data-act="newExp" style="border:0;text-align:left;color:inherit;font:inherit"><span>Расходы · добавить +</span><span>${exp ? '−' + fmt(exp) : '0'}</span></button>
     <div class="mini"><span>Чистыми</span><span>${fmt(rev - exp)}</span></div></div></div>`;
   html += `<div class="week sec"><button class="arrow" data-act="week" data-v="-7" aria-label="Предыдущая неделя">${ICON.l}</button>` +
     week.map(w => { const n = recsOn(w).filter(active).length; const wd = parseD(w); return `<button class="day ${w === d ? 'sel' : ''} ${w === t ? 'today' : ''}" data-act="pick" data-v="${w}"><span class="w">${WD[wd.getDay()]}</span><span class="n">${wd.getDate()}</span><span class="c">${n ? n + ' зап.' : ''}</span></button>`; }).join('') +
