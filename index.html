@@ -85,7 +85,7 @@ h2{margin:0;font-family:var(--serif);font-weight:600;font-size:25px;color:var(--
 .free b{margin-left:auto;font-size:13px;color:var(--blue)}
 .empty{text-align:center;padding:26px 10px;color:var(--muted);font-size:14px}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
-nav .in{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:68px}
+nav .in{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:68px}
 nav button{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--muted);font-size:11px;font-weight:600}
 nav button.on{color:var(--blue);font-weight:700}
 .sync{width:7px;height:7px;border-radius:4px;background:#5BA672;display:inline-block}
@@ -201,6 +201,7 @@ const ICON = {
   today: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>',
   cal: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
   user: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="9" r="4"/><path d="M5 20c1.5-3.5 4-5 7-5s5.5 1.5 7 5"/></svg>',
+  tag: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></svg>',
   money: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 15h2"/></svg>',
   wa: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19.2z"/></svg>',
   phone: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
@@ -344,9 +345,9 @@ function clients() {
 function render() {
   if (!CFG && !DEMO) { renderWelcome(); return; }
   $('nav').style.display = '';
-  const tabs = [['today', 'Сегодня', ICON.today], ['cal', 'Календарь', ICON.cal], ['clients', 'Клиентки', ICON.user], ['money', 'Деньги', ICON.money]];
+  const tabs = [['today', 'Сегодня', ICON.today], ['cal', 'Календарь', ICON.cal], ['clients', 'Клиентки', ICON.user], ['money', 'Деньги', ICON.money], ['price', 'Прайс', ICON.tag]];
   $('#nav').innerHTML = tabs.map(([k, l, i]) => `<button class="${ui.tab === k ? 'on' : ''}" data-act="tab" data-v="${k}">${i}${l}</button>`).join('');
-  const f = { today: renderToday, cal: renderCal, clients: renderClients, money: renderMoney }[ui.tab];
+  const f = { today: renderToday, cal: renderCal, clients: renderClients, money: renderMoney, price: renderPrice }[ui.tab];
   $('#main').innerHTML = f();
   setSync(syncState);
 }
@@ -461,6 +462,64 @@ function renderMoney() {
   return html;
 }
 
+function svcGroups() { return [...new Set(S.services.map(s => s.group || 'Услуги'))]; }
+function renderPrice() {
+  const groups = svcGroups();
+  let html = `<div class="top"><div>${eyebrow('прайс и часы')}<h1>Прайс</h1></div>
+    <button class="btn" data-act="newSvc">${ICON.plus}Услуга</button></div>${MEANDER}
+    <div class="card" style="padding:14px 16px"><div class="between" style="align-items:center"><b style="font-size:14px">Рабочие часы</b><span class="small muted">для свободных окон</span></div>
+    <div class="two" style="margin-top:10px"><div class="f" style="margin:0"><label for="wh-s">Начало</label><input class="in-t" id="wh-s" type="time" step="900" value="${esc(S.settings.work_start || '09:00')}"></div>
+    <div class="f" style="margin:0"><label for="wh-e">Конец</label><input class="in-t" id="wh-e" type="time" step="900" value="${esc(S.settings.work_end || '19:00')}"></div></div></div>`;
+  for (const g of groups) {
+    html += `<div class="grp" style="margin-top:18px">${esc(g)}</div><div class="card lines" style="margin-top:6px">` +
+      S.services.filter(s => (s.group || 'Услуги') === g).map(s => `<button class="li" data-act="svcEdit" data-v="${esc(s.name)}"><span style="flex:1;display:flex;flex-direction:column;gap:1px"><span style="font-size:14px;font-weight:600">${esc(s.name)}</span><span class="small muted">${+s.duration ? hm(+s.duration) : 'без времени'}</span></span><span style="font-size:14px;font-weight:600">${s.price ? fmt(s.price) : 'бесплатно'}</span></button>`).join('') + `</div>`;
+  }
+  return html + `<p class="small muted" style="text-align:center;margin-top:14px">Нажмите на услугу, чтобы изменить цену, время или удалить</p>`;
+}
+let SV = null;
+function openService(name, opts = {}) {
+  const x = name && S.services.find(s => s.name === name);
+  SV = Object.assign(x ? Object.assign({}, x, { oldName: x.name }) : { name: '', group: opts.group || 'Допы', price: 0, duration: 15, oldName: '' }, { fromRecord: !!opts.fromRecord, newGroup: false });
+  const groups = svcGroups(); if (!groups.includes(SV.group)) groups.push(SV.group);
+  const durs = [0]; for (let m = 15; m <= 300; m += 15) durs.push(m);
+  if (!durs.includes(+SV.duration)) durs.push(+SV.duration);
+  openSheet(`${head(x ? 'Услуга' : 'Новая услуга')}
+    <div class="f"><label for="sf-n">Название</label><input class="in-t" id="sf-n" value="${esc(SV.name)}" placeholder="Ремонт ногтя, втирка…" autocomplete="off"></div>
+    <div class="f"><span class="lb">Раздел</span><div class="chips" id="sf-g">${groups.map(g => `<button class="chip ${SV.group === g ? 'on' : ''}" data-act="svcGroup" data-v="${esc(g)}">${esc(g)}</button>`).join('')}<button class="chip" style="border-style:dashed;color:var(--blue)" data-act="svcGroupNew">+ новый</button></div>
+      <input class="in-t" id="sf-gn" placeholder="Название раздела" style="display:none;margin-top:6px" autocomplete="off"></div>
+    <div class="two"><div class="f"><label for="sf-p">Цена, ₫</label><input class="in-t" id="sf-p" inputmode="numeric" value="${SV.price ? fmt(SV.price) : ''}" placeholder="0 — бесплатно"></div>
+    <div class="f"><label for="sf-d">Время</label><select class="in-t" id="sf-d">${durs.sort((a, b) => a - b).map(m => `<option value="${m}" ${+SV.duration === m ? 'selected' : ''}>${m ? hm(m) : 'без времени'}</option>`).join('')}</select></div></div>
+    <button class="btn wide" data-act="saveSvc">${SV.fromRecord ? 'Добавить в прайс и в запись' : 'Сохранить'}</button>
+    ${x ? `<button class="btn danger wide" style="margin-top:8px" data-act="delSvc">Удалить из прайса</button><p class="small muted" style="text-align:center">Старые записи с этой услугой останутся как были.</p>` : ''}`);
+  $('#sf-n').addEventListener('input', e => SV.name = e.target.value);
+  $('#sf-gn').addEventListener('input', e => SV.group = e.target.value);
+  const p = $('#sf-p');
+  p.addEventListener('input', () => { SV.price = +digits(p.value); });
+  p.addEventListener('blur', () => { p.value = SV.price ? fmt(SV.price) : ''; });
+  $('#sf-d').addEventListener('change', e => SV.duration = +e.target.value);
+  if (!x) setTimeout(() => { const el = $('#sf-n'); if (el) el.focus(); }, 250);
+}
+function saveSvc() {
+  const name = SV.name.trim().replace(/;/g, ','), group = (SV.group || '').trim() || 'Допы';
+  if (!name) { toast('Впишите название'); return; }
+  if (S.services.some(s => s.name === name && s.name !== SV.oldName)) { toast('Такая услуга уже есть'); return; }
+  const item = { group, name, price: +SV.price || 0, duration: +SV.duration || 0 };
+  const i = SV.oldName ? S.services.findIndex(s => s.name === SV.oldName) : -1;
+  if (i >= 0) S.services[i] = item;
+  else { let at = -1; S.services.forEach((s, k) => { if ((s.group || 'Услуги') === group) at = k; }); if (at >= 0) S.services.splice(at + 1, 0, item); else S.services.push(item); }
+  push('upsertService', Object.assign({ oldName: SV.oldName || name }, item));
+  haptic();
+  if (SV.fromRecord && F) { if (!F.services.includes(name)) F.services.push(name); F.priceManual = false; F.durManual = false; recalc(); SV = null; showRecordForm(); toast('Добавлено в прайс'); return; }
+  SV = null; closeSheet(); toast('Прайс обновлён');
+}
+function saveHours() {
+  const a = $('#wh-s').value, b = $('#wh-e').value;
+  if (!a || !b) return;
+  if (tmin(a) >= tmin(b)) { toast('Конец должен быть позже начала'); return; }
+  S.settings.work_start = a; S.settings.work_end = b;
+  push('saveSettings', { work_start: a, work_end: b }); toast('Часы сохранены: ' + a + '–' + b);
+}
+
 function renderWelcome() {
   $('nav').style.display = 'none';
   $('#main').innerHTML = `<div class="welcome"><div class="ava" style="width:84px;height:84px;border-radius:42px 42px 14px 14px;font-size:44px">M</div>
@@ -483,6 +542,10 @@ function openRecord(id, preset = {}) {
   F = r ? Object.assign({}, r, { services: svc(r), priceManual: true, durManual: true, warned: false })
     : Object.assign({ id: null, date: ui.tab === 'today' ? ui.date : today(), time: '', duration: 60, client: '', phone: '', services: [], price: 0, priceManual: false, durManual: false, status: 'wait', note: '', warned: false }, preset);
   if (!r) recalc();
+  showRecordForm();
+}
+function showRecordForm() {
+  const r = F.id && S.records.find(x => x.id === F.id);
   const groups = [...new Set(S.services.map(s => s.group || 'Услуги'))];
   const durs = []; for (let m = 15; m <= 360; m += 15) durs.push(m);
   if (!durs.includes(+F.duration)) durs.push(+F.duration);
@@ -490,7 +553,8 @@ function openRecord(id, preset = {}) {
     <div class="f"><label for="rf-c">Клиентка</label><input class="in-t" id="rf-c" value="${esc(F.client)}" placeholder="Имя" autocomplete="off"><div class="sugg" id="rf-s"></div></div>
     <div class="f"><label for="rf-p">Телефон / WhatsApp</label><input class="in-t" id="rf-p" type="tel" value="${esc(F.phone)}" placeholder="+84 …" autocomplete="off"></div>
     <div class="f"><span class="lb">Когда</span><div class="two"><input class="in-t" id="rf-d" type="date" value="${esc(F.date)}" aria-label="Дата"><input class="in-t" id="rf-t" type="time" step="900" value="${esc(F.time)}" aria-label="Время"></div></div>
-    <div class="f"><span class="lb">Услуги — можно выбрать несколько</span><div id="rf-chips">${groups.map(g => `<div class="grp">${esc(g)}</div><div class="chips">${S.services.filter(s => (s.group || 'Услуги') === g).map(s => `<button class="chip ${F.services.includes(s.name) ? 'on' : ''}" data-act="svc" data-v="${esc(s.name)}">${esc(s.name)} <small>${s.price ? fmt(s.price) : 'бесплатно'}</small></button>`).join('')}</div>`).join('')}</div></div>
+    <div class="f"><span class="lb">Услуги — можно выбрать несколько</span><div id="rf-chips">${groups.map(g => `<div class="grp">${esc(g)}</div><div class="chips">${S.services.filter(s => (s.group || 'Услуги') === g).map(s => `<button class="chip ${F.services.includes(s.name) ? 'on' : ''}" data-act="svc" data-v="${esc(s.name)}">${esc(s.name)} <small>${s.price ? fmt(s.price) : 'бесплатно'}</small></button>`).join('')}</div>`).join('')}
+    <div class="chips" style="margin-top:8px"><button class="chip" style="border-style:dashed;color:var(--blue)" data-act="newSvcRec">+ Новая услуга</button></div></div></div>
     <div class="f"><label for="rf-du">Длительность</label><select class="in-t" id="rf-du">${durs.sort((a, b) => a - b).map(m => `<option value="${m}" ${+F.duration === m ? 'selected' : ''}>${hm(m)}</option>`).join('')}</select></div>
     <div class="f"><label for="rf-n">Заметка</label><textarea class="in-t" id="rf-n" placeholder="Например: любит нюд, аллергия на…">${esc(F.note)}</textarea></div>
     <div id="rf-w"></div>
@@ -577,7 +641,7 @@ function openExpense(id) {
   a.addEventListener('input', () => { E.amount = +digits(a.value); });
   a.addEventListener('blur', () => { a.value = E.amount ? fmt(E.amount) : ''; });
   $('#ef-d').addEventListener('change', e => E.date = e.target.value);
-  if (!x) setTimeout(() => $('#ef-n').focus(), 250);
+  if (!x) setTimeout(() => { const el = $('#ef-n'); if (el) el.focus(); }, 250);
 }
 function saveExp() {
   if (!E.name.trim()) { toast('Впишите, на что расход'); return; }
@@ -625,11 +689,19 @@ const A = {
   delExp: (d, el) => { if (el.dataset.sure) { remove('expenses', d.v, 'deleteExpense'); closeSheet(); toast('Расход удалён'); } else { el.dataset.sure = '1'; el.textContent = 'Точно удалить?'; } },
   client: d => openClient(d.v),
   again: d => { const c = clients().find(x => x.key === d.v); if (!c) return; openRecord(null, { client: c.name, phone: c.phone || '', services: c.lastRec ? svc(c.lastRec) : [], note: '' }); },
-  close: () => closeSheet(),
+  close: () => { if (SV && SV.fromRecord && F) { SV = null; showRecordForm(); } else { SV = null; closeSheet(); } },
+  newSvc: () => openService(null),
+  svcEdit: d => openService(d.v),
+  newSvcRec: () => openService(null, { fromRecord: true }),
+  svcGroup: (d, el) => { SV.group = d.v; SV.newGroup = false; $('#sf-gn').style.display = 'none'; [...$('#sf-g').children].forEach(b => b.classList.toggle('on', b === el)); },
+  svcGroupNew: (d, el) => { SV.newGroup = true; SV.group = ''; [...$('#sf-g').children].forEach(b => b.classList.toggle('on', b === el)); const i = $('#sf-gn'); i.style.display = ''; i.value = ''; i.focus(); },
+  saveSvc: () => saveSvc(),
+  delSvc: (d, el) => { if (el.dataset.sure) { S.services = S.services.filter(s => s.name !== SV.oldName); push('deleteService', { name: SV.oldName }); SV = null; closeSheet(); toast('Услуга удалена'); } else { el.dataset.sure = '1'; el.textContent = 'Точно удалить?'; } },
   hintOff: () => { LS.set('mj_hint_off', true); render(); },
   demo: () => { DEMO = true; LS.set('mj_demo', true); seedDemo(); render(); },
 };
 document.addEventListener('click', e => { const el = e.target.closest('[data-act]'); if (!el) return; const f = A[el.dataset.act]; if (f) { e.preventDefault(); f(el.dataset, el); } });
+document.addEventListener('change', e => { if (e.target.id === 'wh-s' || e.target.id === 'wh-e') saveHours(); });
 document.addEventListener('input', e => { if (e.target.id === 'q') { ui.q = e.target.value; $('#clist').innerHTML = clientRows((() => { const q = ui.q.trim().toLowerCase(); const all = clients(); return q ? all.filter(c => c.name.toLowerCase().includes(q) || (digits(q) && digits(c.phone).includes(digits(q)))) : all; })()); } });
 
 /* ---------- demo data ---------- */

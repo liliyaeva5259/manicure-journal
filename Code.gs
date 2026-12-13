@@ -138,6 +138,9 @@ function handle_(action, d) {
     case 'deleteRecord': del_('records', d.id); return {};
     case 'upsertExpense': upsert_('expenses', d); return {};
     case 'deleteExpense': del_('expenses', d.id); return {};
+    case 'upsertService': upsertService_(d); return { services: readAll_('services') };
+    case 'deleteService': deleteService_(d.name); return { services: readAll_('services') };
+    case 'saveSettings': saveSettings_(d); return { settings: readSettings_() };
     default: throw new Error('unknown action');
   }
 }
@@ -240,6 +243,52 @@ function upsert_(key, d) {
 function sortRecords_(sh) {
   const n = sh.getLastRow() - 1;
   if (n > 1) sh.getRange(2, 1, n, SHEETS.records.cols.length).sort([{ column: 2, ascending: true }, { column: 3, ascending: true }]);
+}
+
+function serviceRow_(name) {
+  const sh = sheet_('services'), n = sh.getLastRow() - 1;
+  if (n < 1 || !name) return -1;
+  const names = sh.getRange(2, 2, n, 1).getValues();
+  for (let i = 0; i < names.length; i++) if (String(names[i][0]).trim() === String(name).trim()) return i + 2;
+  return -1;
+}
+
+function upsertService_(d) {
+  const name = String(d.name || '').trim();
+  if (!name) throw new Error('no name');
+  const sh = sheet_('services');
+  const row = [String(d.group || 'Допы').trim(), name, Number(d.price) || 0, Number(d.duration) || 0];
+  const at = serviceRow_(d.oldName || name);
+  if (at > 0) { sh.getRange(at, 1, 1, 4).setValues([row]); return; }
+  // новая услуга — ставим в конец своего раздела
+  const n = sh.getLastRow() - 1;
+  let insertAt = sh.getLastRow() + 1;
+  if (n > 0) {
+    const groups = sh.getRange(2, 1, n, 1).getValues().map(function (r) { return String(r[0]); });
+    const last = groups.lastIndexOf(row[0]);
+    if (last >= 0 && last < n - 1) { sh.insertRowAfter(last + 2); insertAt = last + 3; }
+  }
+  sh.getRange(insertAt, 1, 1, 4).setValues([row]);
+  sh.getRange(insertAt, 3).setNumberFormat('#,##0');
+}
+
+function deleteService_(name) {
+  const at = serviceRow_(name);
+  if (at > 0) sheet_('services').deleteRow(at);
+}
+
+function saveSettings_(d) {
+  const sh = sheet_('settings');
+  Object.keys(d).forEach(function (k) {
+    if (['work_start', 'work_end'].indexOf(k) < 0) return;
+    const v = String(d[k]);
+    if (!/^\d\d:\d\d$/.test(v)) throw new Error('bad time');
+    const n = sh.getLastRow() - 1;
+    const keys = n > 0 ? sh.getRange(2, 1, n, 1).getValues().map(function (r) { return String(r[0]); }) : [];
+    const i = keys.indexOf(k);
+    if (i >= 0) sh.getRange(i + 2, 2).setValue(v);
+    else sh.getRange(sh.getLastRow() + 1, 1, 1, 3).setValues([[k, v, '']]);
+  });
 }
 
 function del_(key, id) {
